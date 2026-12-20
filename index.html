@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lompatan Kelinci: Operasi Bilangan Bulat</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--coral:#f4857f;--blue:#7cc3ee;--mint:#6fd9b5;--zero:#ffd93b;--card:#ffffff;--ink:#2b2b3a;--muted:#6b6b80;--accent:#e0577a;--bd:#ffffff;--ok:#16794f;--bad:#c0392b;--track:#5aaee0;--title:#3d8fd1;--bub:#fff0f5}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--coral:#b85650;--blue:#3c7ba8;--mint:#3f9c80;--card:#2a2735;--ink:#f3eefc;--muted:#b6b0c9;--bd:#463f58;--ok:#58d6a0;--bad:#ff9a8a;--track:#2f6a94;--title:#9fd4f5;--bub:#3a2a3a}}
+:root[data-theme="dark"]{--coral:#b85650;--blue:#3c7ba8;--mint:#3f9c80;--card:#2a2735;--ink:#f3eefc;--muted:#b6b0c9;--bd:#463f58;--ok:#58d6a0;--bad:#ff9a8a;--track:#2f6a94;--title:#9fd4f5;--bub:#3a2a3a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--ink);font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;padding:14px;background:var(--blue);background:linear-gradient(110deg,var(--coral) 0 30%,var(--blue) 30% 68%,var(--mint) 68% 100%) fixed}
+.wrap{max-width:880px;margin:0 auto}
+.sign{position:relative;background:var(--card);border:4px solid var(--bd);border-radius:22px;padding:12px 56px;text-align:center;margin-bottom:12px;box-shadow:0 5px 0 rgba(0,0,0,.12)}
+.sign h1{margin:0;font-size:1.45rem;color:var(--title)}
+.sign p{margin:2px 0 0;font-size:.88rem;color:var(--muted)}
+.sign .cl{position:absolute;top:50%;width:44px;height:52px}
+.sign .cl.l{left:8px;transform:translateY(-50%) rotate(-18deg);animation:sway 2.4s ease-in-out infinite}
+.sign .cl.r{right:8px;transform:translateY(-50%) rotate(18deg);animation:sway 2.4s ease-in-out infinite reverse}
+@keyframes sway{50%{translate:0 -4px}}
+.card{background:var(--card);border:4px solid var(--bd);border-radius:20px;padding:14px;margin-bottom:12px;box-shadow:0 4px 0 rgba(0,0,0,.1)}
+.problem{font-size:2.1rem;font-weight:800;text-align:center;letter-spacing:1px;border:3px dashed var(--blue);border-radius:14px;padding:8px}
+.problem span{display:inline-block;transition:.3s}
+.hl2{background:var(--zero);color:#2b2b3a;border-radius:10px;padding:0 8px;box-shadow:0 0 0 3px var(--accent);animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.12)}}
+.scroll{overflow-x:auto;padding:10px}
+.track{position:relative;min-width:600px;background:var(--track);border-radius:14px;padding:66px 8px 14px}
+.cells{display:flex;gap:3px;align-items:center}
+.cell{flex:1;aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.78rem;color:#2b2b3a;border:2px solid rgba(255,255,255,.8);transition:.2s}
+.cell.n{background:var(--coral)}.cell.p{background:var(--mint)}.cell.z{background:var(--zero);font-size:1.1rem;transform:scale(1.3);border-color:#fff;z-index:1}
+.cell.hl{box-shadow:0 0 0 4px var(--accent);transform:scale(1.15)}.cell.z.hl{transform:scale(1.4)}
+.bunny,.goal{position:absolute;top:2px;width:58px;height:58px;transform:translateX(-50%)}
+.bunny{transition:left .4s cubic-bezier(.4,1.5,.6,1);z-index:2}
+.bunny::after{content:"";position:absolute;left:50%;bottom:-1px;width:30px;height:7px;border-radius:50%;background:rgba(0,0,0,.22);transform:translateX(-50%);z-index:-1}
+.hopper{width:100%;height:100%;transform-origin:50% 100%}
+.hopper.hop{animation:hj .45s}.hopper.shake{animation:sk .5s}
+@keyframes hj{0%{transform:scale(1.2,.78)}30%{transform:translateY(-26px) scale(.86,1.2) rotate(-6deg)}65%{transform:translateY(-8px) scale(1) rotate(3deg)}85%{transform:scale(1.14,.86)}100%{transform:none}}
+@keyframes sk{20%{transform:translateX(-5px) rotate(-6deg)}40%{transform:translateX(5px) rotate(6deg)}60%{transform:translateX(-4px) rotate(-4deg)}80%{transform:translateX(3px)}}
+.bsvg{width:100%;height:100%;overflow:visible;transition:transform .25s}
+.body{animation:bob 2.2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-1.3px)}}
+.ear{transform-box:fill-box;transform-origin:50% 100%}
+.e1{animation:ear 3.5s infinite}.e2{animation:ear 3.5s .25s infinite}
+@keyframes ear{0%,88%,100%{transform:rotate(0)}92%{transform:rotate(-10deg)}96%{transform:rotate(7deg)}}
+.tail{transform-box:fill-box;transform-origin:center;animation:tw 1.2s ease-in-out infinite}
+@keyframes tw{50%{transform:scale(1.25)}}
+.eye{transform-box:fill-box;transform-origin:center;animation:blink 4s infinite}
+@keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+.eyeh,.mo,.sweat{display:none}
+.happy .eye{display:none}.happy .eyeh,.happy .mo{display:block}.happy .mc{display:none}
+.happy .body{animation:dance .5s ease-in-out infinite}
+@keyframes dance{50%{transform:translateY(-4px) rotate(-3deg)}}
+.oops .sweat{display:block}
+.goal{display:none;z-index:1}
+.goal.on{display:block;animation:pop .6s cubic-bezier(.3,1.8,.6,1)}
+.goal.on svg{animation:wig 1.4s ease-in-out infinite .6s}
+@keyframes pop{from{transform:translateX(-50%) scale(0)}to{transform:translateX(-50%) scale(1)}}
+@keyframes wig{50%{transform:rotate(10deg) scale(1.08)}}
+.cf,.paw{position:absolute;pointer-events:none;z-index:5}
+.cf{top:24px;font-size:1.1rem}.paw{top:54px;font-size:.85rem}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin:8px 0}
+.lbl{font-weight:800;width:100%;text-align:center;font-size:.95rem}
+.lbl b{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font-size:.8rem;margin-right:4px}
+button{font:inherit;border:3px solid var(--blue);background:var(--card);color:var(--ink);border-radius:14px;padding:9px 14px;cursor:pointer;font-weight:700;box-shadow:0 3px 0 rgba(0,0,0,.12);transition:transform .1s}
+button:hover:not(:disabled){transform:translateY(-2px)}
+button:active:not(:disabled){transform:translateY(2px);box-shadow:none}
+button:disabled{opacity:.4;cursor:not-allowed}
+button.sel,button.main{background:var(--accent);border-color:var(--accent);color:#fff}
+button.gr{border-color:var(--mint)}button.co{border-color:var(--coral)}
+input{font:inherit;width:90px;padding:9px;border-radius:14px;border:3px solid var(--blue);background:var(--card);color:var(--ink);text-align:center}
+.msg{position:relative;min-height:3em;text-align:center;font-weight:700;padding:10px 12px;background:var(--bub);border:3px solid var(--accent);border-radius:18px;margin-top:12px}
+.msg::before{content:"";position:absolute;top:-11px;left:50%;margin-left:-9px;border:9px solid transparent;border-top:0;border-bottom-color:var(--accent)}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+.rules{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;font-size:.92rem}
+.score{text-align:center;color:var(--muted);font-size:.9rem}
+.mode-tut .pr,.mode-pr .tu{display:none}
+.tu h2{margin:0 0 6px;text-align:center;font-size:1.2rem;color:var(--title)}
+.tu .tb1{line-height:1.6;font-size:1rem}
+.dots{display:flex;gap:7px;justify-content:center;margin:2px 0 10px}
+.dot{width:11px;height:11px;border-radius:50%;background:var(--blue);opacity:.35;transition:.2s}
+.dot.on{background:var(--accent);opacity:1;transform:scale(1.35)}
+.tb{width:100%;border-collapse:collapse;font-size:.88rem;margin:6px 0}
+.tb th,.tb td{border:2px solid var(--blue);padding:5px;text-align:center}
+.tb th{background:rgba(124,195,238,.3)}
+.key{background:rgba(255,217,59,.28);border:3px dashed var(--zero);border-radius:12px;padding:8px;margin-top:6px;text-align:center}
+@media(max-width:520px){.rules{grid-template-columns:1fr}.sign{padding:12px 46px}.sign h1{font-size:1.1rem}.problem{font-size:1.6rem}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="carrot" viewBox="0 0 40 50"><path d="M20 12c-8 2-13 9-8 20l8 16 8-16c5-11 0-18-8-20z" fill="#ff9a3c"/><path d="M14 22l5 1M24 30l5 1M17 36l4 1" stroke="#e07a1c" stroke-width="2" stroke-linecap="round"/><path d="M20 13c-5-3-7-7-5-11 4 0 7 3 5 11zM20 13c0-6 2-10 6-11 1 4-1 8-6 11zM20 13c4-2 9-1 12 2-3 3-8 3-12-2z" fill="#5cb85c"/></symbol>
+<symbol id="flw" viewBox="0 0 20 20"><g fill="#b58be8"><circle cx="10" cy="4" r="3.5"/><circle cx="16" cy="10" r="3.5"/><circle cx="10" cy="16" r="3.5"/><circle cx="4" cy="10" r="3.5"/></g><circle cx="10" cy="10" r="3.2" fill="#ffd93b"/></symbol>
+</defs></svg>
+
+<div class="wrap">
+<div class="sign">
+<svg class="cl l"><use href="#carrot"/></svg><svg class="cl r"><use href="#carrot"/></svg>
+<h1>Media Ajar: Operasi Bilangan Bulat</h1>
+<p>dengan Garis Bilangan · Lompatan Kelinci</p>
+</div>
+
+<div id="app" class="mode-tut">
+<div class="card"><div class="problem" id="prob"></div></div>
+
+<div class="card scroll"><div class="track" id="track">
+<div class="goal" id="goal"><svg width="100%" height="100%"><use href="#carrot"/></svg></div>
+<div class="bunny" id="bunny"><div class="hopper" id="hopper"></div></div>
+<div class="cells" id="cells"></div></div></div>
+
+<!-- Tutorial -->
+<div class="card tu">
+<div class="dots" id="dots"></div>
+<h2 id="tTitle"></h2>
+<div class="tb1" id="tBody"></div>
+<div class="row"><button id="tPrev">⬅ Kembali</button><button class="main" id="tNext">Lanjut ➡</button></div>
+<div class="row"><button id="tSkip" style="font-size:.85rem;padding:5px 10px">Lewati, langsung latihan</button></div>
+</div>
+
+<!-- Latihan -->
+<div class="card pr">
+<div class="lbl"><b>1</b>Kelinci menghadap ke mana? <small style="font-weight:400;color:var(--muted)">(lihat tanda bilangan kedua)</small></div>
+<div class="row"><button id="fL">⬅ Hadap Kiri</button><button id="fR">Hadap Kanan ➡</button></div>
+<div class="lbl"><b>2</b>Kelinci bergerak bagaimana? <small style="font-weight:400;color:var(--muted)">(lihat tanda operasi)</small></div>
+<div class="row"><button id="mF">Maju</button><button id="mB">Mundur</button></div>
+<div class="lbl"><b>3</b>Lompatkan kelinci. Berapa langkah? Pikirkan dari soalnya!</div>
+<div class="row"><button class="main" id="hop">🐾 Lompat 1 langkah</button></div>
+<div class="lbl"><b>4</b>Kelinci berhenti di angka…</div>
+<div class="row"><input id="ans" type="number" inputmode="numeric" placeholder="?"><button class="main" id="chk">Cek jawaban</button></div>
+<div class="msg" id="msg"></div>
+<div class="row"><button id="demo">▶ Tunjukkan caranya</button><button id="next">🎲 Soal baru</button><button id="reset">↺ Ulangi</button><button id="howto">❓ Cara pakai</button></div>
+<div class="score" id="score"></div>
+</div>
+
+<div class="card pr">
+<div class="lbl">Buat soal sendiri</div>
+<div class="row">
+<input id="ca" type="number" min="-10" max="10" value="-4">
+<button id="cop">−</button>
+<input id="cb" type="number" min="-10" max="10" value="-6">
+<button id="cgo">Pasang soal</button>
+</div>
+</div>
+
+<div class="card pr">
+<div class="lbl">Aturan arah &amp; lompat</div>
+<div class="rules">
+<div>Hadap Kanan (+) ➡ &nbsp; Hadap Kiri (−) ⬅</div>
+<div>Maju (+) &nbsp; Mundur (−)</div>
+<div>Mulai dari bilangan pertama.</div>
+<div>Arah hadap ditentukan bilangan kedua; gerak ditentukan tanda operasi.</div>
+</div>
+</div>
+</div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const MIN=-10,MAX=10,N=21;
+let a,op,b,pos,face,move,done,busy=false,correct=0,total=0,tok=0,tutI=-1,instant=false;
+const sym=o=>o==='+'?'+':'−';
+const fmt=n=>n<0?'('+n+')':''+n;
+const sl=ms=>new Promise(r=>setTimeout(r,ms));
+const BUN=`<svg class="bsvg" id="bsvg" viewBox="0 0 64 64"><g class="body">
+<circle class="tail" cx="9" cy="49" r="6.5" fill="#fff"/>
+<g class="ear e1"><ellipse cx="26" cy="12" rx="5" ry="12" transform="rotate(-14 26 12)" fill="#f7a8c4"/><ellipse cx="26" cy="13" rx="2.6" ry="8.5" transform="rotate(-14 26 13)" fill="#ffd3e2"/></g>
+<g class="ear e2"><ellipse cx="37" cy="11" rx="5" ry="12" transform="rotate(8 37 11)" fill="#f7a8c4"/><ellipse cx="37" cy="12" rx="2.6" ry="8.5" transform="rotate(8 37 12)" fill="#ffd3e2"/></g>
+<ellipse cx="27" cy="49" rx="19" ry="13" fill="#f7a8c4"/><ellipse cx="34" cy="51" rx="9" ry="9" fill="#fff"/>
+<ellipse cx="40" cy="61" rx="9" ry="4" fill="#ef8fb0"/><ellipse cx="20" cy="61" rx="7" ry="3.5" fill="#ef8fb0"/>
+<circle cx="35" cy="32" r="15" fill="#f7a8c4"/>
+<use href="#flw" x="23" y="17" width="11" height="11"/>
+<ellipse cx="45" cy="37" rx="6.5" ry="5" fill="#fff"/>
+<circle cx="39" cy="38.5" r="3.3" fill="#ff8fb1" opacity=".65"/>
+<g class="eye"><circle cx="41" cy="29" r="3.4" fill="#3a2a3a"/><circle cx="42.3" cy="27.7" r="1.3" fill="#fff"/><circle cx="40" cy="30.7" r=".7" fill="#fff"/></g>
+<path class="eyeh" d="M38.3 30q2.7-5 5.7 0" stroke="#3a2a3a" stroke-width="1.9" fill="none" stroke-linecap="round"/>
+<ellipse cx="49.5" cy="35" rx="2" ry="1.4" fill="#e0577a"/>
+<path class="mc" d="M46 39q2 2 4 0" stroke="#c0446a" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+<path class="mo" d="M45.5 38.3q2.5 6 5 0z" fill="#c0446a"/>
+<path d="M51 36l6-1.5M51 37.5l6 1.5" stroke="#d98aa8" stroke-width=".8" stroke-linecap="round"/>
+<path class="sweat" d="M30 17q-3.2 5 0 6.8q3.2-1.8 0-6.8z" fill="#8fd3ff"/>
+</g></svg>`;
+$('hopper').innerHTML=BUN;
+const cells=$('cells');
+for(let i=MIN;i<=MAX;i++){const d=document.createElement('div');d.className='cell '+(i<0?'n':i>0?'p':'z');d.textContent=i<0?'−'+(-i):i;d.id='c'+i;cells.appendChild(d)}
+const xp=v=>((v-MIN+.5)/N*100)+'%';
+function kick(cls){const h=$('hopper');h.classList.remove('hop','shake');void h.offsetWidth;h.classList.add(cls)}
+function place(v,hop){$('bunny').style.left=xp(v);if(hop)kick('hop');const sc=document.querySelector('.scroll'),tr=$('track');sc.scrollTo({left:Math.max(0,tr.offsetWidth*(v-MIN+.5)/N-sc.clientWidth/2),behavior:'smooth'})}
+function mark(){document.querySelectorAll('.cell').forEach(c=>c.classList.remove('hl'));const c=$('c'+pos);if(c)c.classList.add('hl')}
+function setMsg(t,c){const m=$('msg');m.textContent=t;m.className='msg '+(c||'')}
+function flip(){$('bsvg').style.transform=face===-1?'scaleX(-1)':'scaleX(1)'}
+function setFace(f){face=f;flip()}
+function mood(m){const s=$('bsvg');s.classList.remove('happy','oops');if(m)s.classList.add(m)}
+function silent(p){pos=p;place(p);mark()}
+function hlP(list){['p1','po','p2'].forEach(c=>{const e=document.querySelector('#prob .'+c);if(e)e.classList.toggle('hl2',list.includes(c))})}
+function paw(p){const s=document.createElement('span');s.className='paw';s.textContent='🐾';s.style.left=xp(p);$('track').appendChild(s);
+  s.animate([{transform:'translateX(-50%) scale(1)',opacity:.9},{transform:'translateX(-50%) scale(1.5)',opacity:0}],{duration:1200}).onfinish=()=>s.remove()}
+function burst(v){const t=$('track'),x=(v-MIN+.5)/N*100,em=['💖','⭐','🌸','🥕','✨'];
+  for(let i=0;i<16;i++){const s=document.createElement('span');s.className='cf';s.textContent=em[i%5];s.style.left=x+'%';t.appendChild(s);
+    const g=Math.random()*Math.PI*2,d=50+Math.random()*90;
+    s.animate([{transform:'translate(-50%,0) scale(.4)',opacity:1},{transform:`translate(calc(-50% + ${Math.cos(g)*d}px),${Math.sin(g)*d-40}px) scale(1.3)`,opacity:0}],{duration:1100+Math.random()*600,easing:'ease-out'}).onfinish=()=>s.remove()}}
+function showGoal(r){const g=$('goal');g.style.left=xp(r);g.classList.remove('on');void g.offsetWidth;g.classList.add('on')}
+function doHop(np){paw(pos);pos=np;place(pos,true);mark()}
+async function hopTo(t,k){if(instant){silent(t);return true}
+  while(pos!==t){if(k!==tok)return false;const d=Math.sign(t-pos);setFace(d);doHop(pos+d);await sl(520)}return true}
+
+/* ---------- soal ---------- */
+function newProblem(x,o,y){a=x;op=o;b=y;load()}
+function random(){
+  while(true){
+    const x=Math.floor(Math.random()*21)-10,y=Math.floor(Math.random()*19)-9,o=Math.random()<.5?'+':'-';
+    const r=o==='+'?x+y:x-y;
+    if(y!==0&&r>=MIN&&r<=MAX){newProblem(x,o,y);return}
+  }
+}
+function load(){
+  pos=a;face=null;move=null;done=0;busy=false;
+  $('prob').innerHTML='<span class="p1">'+a+'</span> <span class="po">'+sym(op)+'</span> <span class="p2">'+fmt(b)+'</span> = ?';
+  $('ans').value='';
+  $('goal').classList.remove('on');mood(null);
+  ['fL','fR','mF','mB'].forEach(i=>$(i).classList.remove('sel'));
+  place(pos);mark();flip();upd();setMsg('Mulai dari '+a+'. Pilih arah hadap kelinci dulu ya!');
+}
+function upd(){
+  const ready=face!==null&&move!==null;
+  $('hop').disabled=!ready||busy;
+}
+function pick(kind,v){
+  if(busy||done>0)return;
+  if(kind==='f'){
+    const ok=v===Math.sign(b);
+    $('fL').classList.toggle('sel',v===-1);$('fR').classList.toggle('sel',v===1);
+    if(!ok){face=null;$('fL').classList.remove('sel');$('fR').classList.remove('sel');mood('oops');kick('shake');
+      setMsg('Belum tepat. Bilangan kedua adalah '+b+' ('+(b<0?'negatif → hadap kiri':'positif → hadap kanan')+').','bad');flip();upd();return}
+    mood(null);face=v;flip();setMsg('Betul! Sekarang pilih cara bergerak.','ok');
+  }else{
+    const ok=v===(op==='+'?1:-1);
+    $('mF').classList.toggle('sel',v===1);$('mB').classList.toggle('sel',v===-1);
+    if(!ok){move=null;$('mF').classList.remove('sel');$('mB').classList.remove('sel');mood('oops');kick('shake');
+      setMsg('Belum tepat. Operasinya "'+sym(op)+'" → '+(op==='+'?'maju':'mundur')+'.','bad');upd();return}
+    mood(null);move=v;setMsg('Betul! Sekarang lompatkan kelinci.','ok');
+  }
+  upd();
+}
+function step(){
+  if(face===null||move===null)return false;
+  const np=pos+face*move;
+  if(np<MIN||np>MAX){kick('shake');setMsg('Kelinci sudah di ujung garis bilangan. Tekan "Ulangi" untuk mencoba lagi.','bad');return false}
+  doHop(np);done++;upd();setMsg('Terus lompat sampai kamu yakin, lalu tulis jawabannya!');
+  return true;
+}
+$('fL').onclick=()=>pick('f',-1);$('fR').onclick=()=>pick('f',1);
+$('mF').onclick=()=>pick('m',1);$('mB').onclick=()=>pick('m',-1);
+$('hop').onclick=step;
+$('chk').onclick=()=>{
+  const v=$('ans').value;if(v==='')return setMsg('Isi jawabannya dulu ya.');
+  const r=op==='+'?a+b:a-b;total++;
+  if(+v===r){correct++;silent(r);mood('happy');showGoal(r);burst(r);setMsg('🎉 Benar! '+a+' '+sym(op)+' '+fmt(b)+' = '+r+' (kelinci dapat wortel!)','ok')}
+  else{mood('oops');kick('shake');setMsg('Belum benar. Coba lompatkan kelinci langkah demi langkah, lalu lihat posisi akhirnya.','bad')}
+  $('score').textContent='Skor: '+correct+' benar dari '+total+' percobaan';
+};
+$('demo').onclick=async()=>{
+  if(busy)return;load();busy=true;upd();
+  setMsg('Bilangan kedua '+(b<0?'negatif → hadap kiri':'positif → hadap kanan'));
+  setFace(Math.sign(b));$(face===-1?'fL':'fR').classList.add('sel');await sl(1300);
+  move=op==='+'?1:-1;$(move===1?'mF':'mB').classList.add('sel');
+  setMsg('Operasi "'+sym(op)+'" → '+(move===1?'maju':'mundur'));await sl(1300);
+  for(let i=0;i<Math.abs(b);i++){doHop(pos+face*move);done++;await sl(650)}
+  busy=false;upd();mood('happy');showGoal(pos);burst(pos);setMsg('Kelinci berhenti di '+pos+'. Jadi '+a+' '+sym(op)+' '+fmt(b)+' = '+pos,'ok');
+};
+$('next').onclick=random;$('reset').onclick=load;
+$('cop').onclick=()=>{$('cop').textContent=$('cop').textContent==='+'?'−':'+'};
+$('cgo').onclick=()=>{
+  const x=parseInt($('ca').value),y=parseInt($('cb').value),o=$('cop').textContent==='+'?'+':'-';
+  if(isNaN(x)||isNaN(y)||y===0||x<MIN||x>MAX||y<MIN||y>MAX)return setMsg('Isi bilangan antara −10 dan 10 (bilangan kedua tidak 0).','bad');
+  const r=o==='+'?x+y:x-y;
+  if(r<MIN||r>MAX)return setMsg('Hasilnya ('+r+') di luar garis bilangan −10 sampai 10. Ubah angkanya.','bad');
+  newProblem(x,o,y);
+};
+
+/* ---------- tutorial ---------- */
+const TUT=[
+{t:'Kenalan dulu 👋',h:'Halo, aku <b>Kelinci</b>! Aku akan membantumu menghitung <b>penjumlahan dan pengurangan bilangan bulat</b>. Lihat garis bilangan di atas: titik <b>0</b> ada di tengah. Ke <b>kanan</b> bilangannya <b>positif</b> (hijau) dan makin besar. Ke <b>kiri</b> bilangannya <b>negatif</b> (merah) dan makin kecil.',
+ run:async k=>{silent(0);hlP([]);setFace(null);await sl(600);for(const t of [3,-3,0]){if(!await hopTo(t,k))return}setFace(null)}},
+{t:'Langkah 1: Mulai dari bilangan pertama',h:'Kita pakai soal contoh <b>−4 − (−6)</b>. <b>Bilangan pertama</b> adalah <b>−4</b> (yang berkedip kuning di atas). Jadi kelinci mulai berdiri di angka <b>−4</b>.',
+ run:async k=>{hlP(['p1']);setFace(null);await hopTo(a,k)}},
+{t:'Langkah 2: Menghadap ke mana?',h:'Lihat <b>bilangan kedua</b>, yaitu <b>−6</b>.<br>• Bilangan <b>positif (+)</b> → kelinci <b>hadap kanan ➡</b><br>• Bilangan <b>negatif (−)</b> → kelinci <b>hadap kiri ⬅</b><br>Karena −6 negatif, kelinci <b>menghadap kiri</b>.',
+ run:async k=>{silent(a);hlP(['p2']);setFace(null);await sl(700);if(k===tok)setFace(-1)}},
+{t:'Langkah 3: Maju atau mundur?',h:'Sekarang lihat <b>tanda operasi</b> (yang berkedip).<br>• Tanda <b>+</b> → kelinci <b>maju</b><br>• Tanda <b>−</b> → kelinci <b>mundur</b><br>Tandanya di sini <b>−</b>, jadi kelinci akan <b>mundur</b>: berjalan ke belakang sambil badannya tetap menghadap kiri.',
+ run:async k=>{silent(a);setFace(-1);hlP(['po'])}},
+{t:'Langkah 4: Lompat!',h:'Kelinci melompat sebanyak <b>6 langkah</b> (angka dari −6, <b>tanpa tandanya</b>). Karena <b>mundur</b> sambil <b>menghadap kiri</b>, badan kelinci bergerak ke arah <b>kanan</b>. Perhatikan lompatannya!<div class="score" id="tCount" style="font-weight:800;margin-top:6px"></div>',
+ run:async k=>{hlP(['p2']);setFace(-1);const n=Math.abs(b),c=()=>$('tCount');c().textContent='Langkah: 0 / '+n;
+  if(instant){silent(a-b);c().textContent='Langkah: '+n+' / '+n;return}
+  silent(a);await sl(900);for(let i=1;i<=n;i++){if(k!==tok)return;doHop(pos+1);c().textContent='Langkah: '+i+' / '+n;await sl(650)}}},
+{t:'Hasilnya 🎉',h:'Kelinci berhenti di angka <b>2</b>. Jadi <b>−4 − (−6) = 2</b> 🥕<div class="key">Mengurangi bilangan negatif sama dengan menambah bilangan positif: −4 − (−6) = −4 + 6 = 2.</div>',
+ run:async k=>{silent(a-b);setFace(-1);hlP(['p1','po','p2']);mood('happy');showGoal(pos);burst(pos)}},
+{t:'Ringkasan 4 kemungkinan',h:'<table class="tb"><tr><th>Bentuk soal</th><th>Hadap</th><th>Gerak</th><th>Kelinci bergerak ke</th></tr><tr><td>5 + 3</td><td>kanan ➡</td><td>maju</td><td>kanan ➡</td></tr><tr><td>5 + (−3)</td><td>kiri ⬅</td><td>maju</td><td>kiri ⬅</td></tr><tr><td>5 − 3</td><td>kanan ➡</td><td>mundur</td><td>kiri ⬅</td></tr><tr><td>5 − (−3)</td><td>kiri ⬅</td><td>mundur</td><td>kanan ➡</td></tr></table><div class="key">Kunci: <b>hadap</b> dari bilangan kedua, <b>maju/mundur</b> dari tanda operasi, <b>jumlah lompatan</b> dari angka bilangan kedua.</div>',
+ run:async k=>{silent(a-b);setFace(-1);hlP([]);mood('happy')}}
+];
+$('dots').innerHTML=TUT.map(()=>'<span class="dot"></span>').join('');
+async function goPage(i){
+  const k=++tok;instant=i<tutI;tutI=i;busy=false;
+  $('app').className='mode-tut';
+  $('goal').classList.remove('on');mood(null);
+  $('tTitle').textContent=TUT[i].t;$('tBody').innerHTML=TUT[i].h;
+  document.querySelectorAll('.dot').forEach((d,j)=>d.classList.toggle('on',j===i));
+  $('tPrev').disabled=i===0;
+  $('tNext').textContent=i===TUT.length-1?'Mulai Latihan 🐾':'Lanjut ➡';
+  await TUT[i].run(k);
+}
+function startPractice(){tok++;tutI=-1;random();$('app').className='mode-pr';window.scrollTo(0,0)}
+$('tNext').onclick=()=>{tutI===TUT.length-1?startPractice():goPage(tutI+1)};
+$('tPrev').onclick=()=>{if(tutI>0)goPage(tutI-1)};
+$('tSkip').onclick=startPractice;
+$('howto').onclick=()=>{if(busy)return;newProblem(-4,'-',-6);tutI=-1;goPage(0);window.scrollTo(0,0)};
+
+newProblem(-4,'-',-6);
+goPage(0);
+</script>
+</body>
+</html>
